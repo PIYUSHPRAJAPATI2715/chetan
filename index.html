@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chetan Prakash Bairwa | Portfolio</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+  <!-- AOS -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#030305;
+      --bg2:#071016;
+      --accent:#00E5FF; /* electric cyan */
+      --warm:#FF9A3C;   /* warm orange */
+      --card-bg:rgba(255,255,255,0.04);
+      --glass: rgba(255,255,255,0.03);
+      --glass-strong: rgba(255,255,255,0.06);
+      --text-soft:#dfeff3;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:'Outfit',sans-serif;
+      background: radial-gradient(circle at 10% 20%, rgba(0,229,255,0.03), transparent 10%),
+                  linear-gradient(180deg,var(--bg1),var(--bg2) 60%);
+      color:var(--text-soft);
+      -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
+      min-height:100vh;
+    }
+
+    /* Canvas background (particles) */
+    #bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.9}
+
+    header{
+      position:relative;
+      z-index:2;
+      text-align:center;
+      padding:110px 20px 80px;
+      overflow:visible;
+    }
+
+    /* rotating tech ring */
+    .tech-ring{
+      position:absolute;
+      width:420px;height:420px;border-radius:50%;
+      left:50%;transform:translateX(-50%);top:40px;
+      pointer-events:none;opacity:0.06;filter:blur(6px);
+      animation: rotateRing 18s linear infinite;
+    }
+    @keyframes rotateRing{from{transform:translateX(-50%) rotate(0)}to{transform:translateX(-50%) rotate(360deg)}}
+
+    header .photo{
+      width:220px;height:220px;border-radius:50%;
+      border:4px solid rgba(0,229,255,0.18);
+      box-shadow:0 0 45px rgba(0,229,255,0.06),0 8px 30px rgba(7,16,22,0.6);
+      object-fit:cover;margin:0 auto 24px;display:block;
+      transform:translateY(0);
+      animation: floaty 5s ease-in-out infinite;
+    }
+    @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+    .name{
+      font-family:'Orbitron',sans-serif;
+      font-size:2.6rem;color:var(--accent);
+      text-shadow:0 0 18px rgba(0,229,255,0.12),0 0 40px rgba(0,229,255,0.06);
+      letter-spacing:1px;margin-bottom:6px;
+      display:inline-block;
+      position:relative;
+      overflow:visible;
+      animation: glowName 3s ease-in-out infinite alternate;
+    }
+    @keyframes glowName{from{text-shadow:0 0 10px rgba(0,229,255,0.06)}to{text-shadow:0 0 28px rgba(0,229,255,0.25)}}
+
+    /* typing subtitle */
+    .role{font-size:1.05rem;color:#e6faff;margin-bottom:6px;opacity:0.92}
+    .typing{
+      color:var(--warm);font-weight:700;font-family:'Outfit',sans-serif;
+      display:inline-block;margin-left:8px;
+      border-right:2px solid rgba(255,154,60,0.9);
+      padding-right:6px;white-space:nowrap;overflow:hidden;
+      width:18ch; /* controlled by JS */
+      animation: blinkCaret 900ms steps(1) infinite;
+    }
+    @keyframes blinkCaret{50%{border-color:transparent}100%{border-color:rgba(255,154,60,0.9)}}
+
+    header .meta{color:#bfeff7;margin-top:8px;font-size:0.95rem;opacity:0.9}
+
+    header .cta{
+      margin-top:22px;display:inline-block;padding:10px 24px;border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),#00c0d6);color:#021018;font-weight:700;
+      text-decoration:none;box-shadow:0 6px 24px rgba(0,229,255,0.08);
+      transition:transform .25s ease,box-shadow .25s ease;
+    }
+    header .cta:hover{transform:translateY(-6px);box-shadow:0 18px 45px rgba(0,229,255,0.12)}
+
+    /* sections */
+    section{padding:80px 6%;position:relative;z-index:2}
+    h2{
+      text-align:center;margin-bottom:46px;font-family:'Orbitron',sans-serif;
+      color:var(--warm);font-size:2.2rem;text-shadow:0 0 18px rgba(255,154,60,0.12);
+    }
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px}
+
+    /* card */
+    .card{
+      background:var(--card-bg);padding:28px;border-radius:16px;border:1px solid var(--glass-strong);
+      backdrop-filter:blur(8px);position:relative;overflow:hidden;transition:transform .35s ease,box-shadow .35s ease;
+      transform-style:preserve-3d;
+    }
+    .card:hover{transform:translateY(-12px) rotateX(3deg);box-shadow:0 18px 46px rgba(0,0,0,0.55)}
+    .card h3{color:var(--accent);margin-bottom:10px;font-size:1.25rem}
+    .card p,.card li{color:#d9f8ff;line-height:1.6}
+
+    /* skill bars */
+    .skill{
+      margin-bottom:14px;
+    }
+    .skill .label{display:flex;justify-content:space-between;font-size:0.95rem;color:#d6f8ff;margin-bottom:6px}
+    .bar{height:10px;background:linear-gradient(90deg,rgba(255,255,255,0.03),rgba(255,255,255,0.02));border-radius:999px;overflow:hidden}
+    .bar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#6bf3ff);border-radius:999px;transition:width 1.4s cubic-bezier(.2,.9,.2,1)}
+
+    /* timeline */
+    .timeline{display:flex;flex-direction:column;gap:18px}
+    .t-item{display:flex;gap:16px;align-items:flex-start}
+    .t-dot{min-width:12px;height:12px;border-radius:50%;background:var(--warm);box-shadow:0 0 12px rgba(255,154,60,0.16)}
+    .t-content{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04)}
+    .t-content small{display:block;color:#cfeff6;margin-bottom:6px}
+
+    /* projects grid more dramatic */
+    .projects .card{min-height:120px}
+    .projects .card h4{margin-bottom:8px;color:var(--warm)}
+
+    /* achievements marquee */
+    .marquee{overflow:hidden;white-space:nowrap;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(255,154,60,0.06),transparent)}
+    .marquee .inner{display:inline-block;padding-left:100%;animation:marq 14s linear infinite}
+    @keyframes marq{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+
+    footer{padding:28px 6%;text-align:center;color:#9fdff0;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.12))}
+    footer small{opacity:0.7}
+
+    /* responsive tweaks */
+    @media(max-width:720px){
+      .tech-ring{width:260px;height:260px;top:0}
+      .name{font-size:1.9rem}
+      header{padding:80px 12px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- canvas for particles -->
+  <canvas id="bgCanvas"></canvas>
+
+  <header>
+    <svg class="tech-ring" viewBox="0 0 200 200" aria-hidden>
+      <defs>
+        <linearGradient id="g1" x1="0%" x2="100%"><stop offset="0" stop-color="#00E5FF"/><stop offset="1" stop-color="#FF9A3C"/></linearGradient>
+      </defs>
+      <circle cx="100" cy="100" r="78" fill="none" stroke="url(#g1)" stroke-width="0.8" stroke-dasharray="6 6" />
+      <g transform="translate(100,100)">
+        <g style="transform-origin:center;">
+          <circle cx="0" cy="-84" r="4" fill="#00E5FF" />
+          <circle cx="60" cy="-60" r="3.2" fill="#FF9A3C" />
+          <circle cx="84" cy="0" r="3.4" fill="#00E5FF" />
+          <circle cx="60" cy="60" r="2.8" fill="#FF9A3C" />
+          <circle cx="0" cy="84" r="3" fill="#00E5FF" />
+          <circle cx="-60" cy="60" r="2.6" fill="#FF9A3C" />
+          <circle cx="-84" cy="0" r="3.2" fill="#00E5FF" />
+          <circle cx="-60" cy="-60" r="2.4" fill="#FF9A3C" />
+        </g>
+      </g>
+    </svg>
+
+    <img class="photo" src="profile.jpg" alt="Chetan Prakash Bairwa">
+
+    <div class="name">CHETAN PRAKASH BAIRWA</div>
+    <div class="role">Laravel Developer • Backend & Fullstack Enthusiast
+      <span class="typing" id="typing"></span>
+    </div>
+
+    <div class="meta">📍 Jaipur, Rajasthan • cbairwa43@gmail.com • +91 7340479434</div>
+
+    <a class="cta" href="https://www.linkedin.com/in/chetan-bairwa-1b133b18b/" target="_blank">View LinkedIn &nbsp;→</a>
+  </header>
+
+
+  <!-- SKILLS -->
+  <section>
+    <h2 data-aos="fade-up">Skills & Tech</h2>
+
+    <div class="grid">
+      <div class="card" data-aos="fade-right" data-tilt>
+        <h3>Core Backend</h3>
+        <ul>
+          <li>PHP & Laravel (REST APIs, Eloquent)</li>
+          <li>Node.js, Express</li>
+          <li>Database: MySQL, MongoDB</li>
+          <li>API Integration & Payment Gateways (MyFatoorah)</li>
+        </ul>
+      </div>
+
+      <div class="card" data-aos="fade-left" data-tilt>
+        <h3>Frontend & Tools</h3>
+        <ul>
+          <li>HTML5 / CSS3 / JavaScript / Bootstrap</li>
+          <li>Flutter (cross-platform), React basics</li>
+          <li>Postman, Git, VSCode, Figma</li>
+          <li>Deployment: cPanel, VPS</li>
+        </ul>
+      </div>
+
+      <div class="card" data-aos="zoom-in" data-tilt>
+        <h3>Soft & Process</h3>
+        <ul>
+          <li>Team Leadership & Mentoring</li>
+          <li>Agile collaboration, Product-driven development</li>
+          <li>Analytical problem solving & performance tuning</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILL BARS + EXPERIENCE -->
+  <section>
+    <h2 data-aos="fade-up">Skill Proficiency & Experience</h2>
+
+    <div class="grid">
+      <div class="card" data-aos="fade-right" id="skill-card">
+        <h3>Proficiency</h3>
+
+        <div class="skill">
+          <div class="label"><span>Laravel / PHP</span><span>90%</span></div>
+          <div class="bar"><i data-width="90%"></i></div>
+        </div>
+
+        <div class="skill">
+          <div class="label"><span>REST APIs & DB</span><span>85%</span></div>
+          <div class="bar"><i data-width="85%"></i></div>
+        </div>
+
+        <div class="skill">
+          <div class="label"><span>Flutter / Frontend</span><span>70%</span></div>
+          <div class="bar"><i data-width="70%"></i></div>
+        </div>
+
+        <div class="skill">
+          <div class="label"><span>DevOps / Deployment</span><span>65%</span></div>
+          <div class="bar"><i data-width="65%"></i></div>
+        </div>
+
+      </div>
+
+      <div class="card" data-aos="fade-left">
+        <h3>Experience</h3>
+        <div class="timeline">
+          <div class="t-item" data-aos="fade-up" data-aos-delay="100">
+            <div class="t-dot"></div>
+            <div class="t-content">
+              <small>June 2023 – Present</small>
+              <strong>Eoxys IT Solution LLP — Laravel Developer</strong>
+              <p>Led backend development, built scalable REST APIs, integrated third-party services and mentored juniors.</p>
+            </div>
+          </div>
+
+          <!-- additional items can be added similarly -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section>
+    <h2 data-aos="fade-up">Projects</h2>
+
+    <div class="grid projects">
+      <div class="card" data-aos="flip-left">
+        <h4>Recs — Social Media Recommendation Platform</h4>
+        <p>Full-featured social platform for real-time recommendation requests. Stack: Flutter, Firebase, Laravel, MySQL.</p>
+      </div>
+
+      <div class="card" data-aos="flip-left" data-aos-delay="120">
+        <h4>Dirise — Scalable eCommerce</h4>
+        <p>Cross-platform eCommerce with bidding and MyFatoorah payments, responsive web + mobile. Stack: React, Flutter, Laravel.</p>
+      </div>
+
+      <div class="card" data-aos="flip-left" data-aos-delay="240">
+        <h4>Various API Integrations & Backend Tools</h4>
+        <p>Designed APIs for performance and reduced frontend dependencies; optimized DB queries and response times.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Achievements -->
+  <section>
+    <h2 data-aos="fade-up">Achievements</h2>
+    <div class="card" data-aos="zoom-in">
+      <div class="marquee" aria-hidden>
+        <div class="inner">Employee of the Year 2024 — &nbsp; Best Teamwork 2024 — &nbsp; Mentor & Backend Architect — &nbsp;</div>
+      </div>
+
+      <ul style="margin-top:14px;color:#e6fbff;line-height:1.7">
+        <li>Employee of the Year 2024 for backend architecture delivery.</li>
+        <li>Led integrations and improved page load times and DB performance.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Education & Contact -->
+  <section>
+    <h2 data-aos="fade-up">Education & Contact</h2>
+    <div class="grid">
+      <div class="card" data-aos="fade-right">
+        <h3>Education</h3>
+        <p><strong>Masters of Computer Application</strong> — Compucom Institute (Nov 2021 - Oct 2023)</p>
+        <p><strong>Bachelor of Computer Application</strong> — University Commerce College (Jul 2018 - Oct 2021)</p>
+      </div>
+
+      <div class="card" data-aos="fade-left">
+        <h3>Contact</h3>
+        <p>📍 Jaipur, Rajasthan</p>
+        <p>✉️ <a href="mailto:cbairwa43@gmail.com" style="color:var(--accent);text-decoration:none">cbairwa43@gmail.com</a></p>
+        <p>📱 +91 7340479434</p>
+        <p>🔗 <a href="https://github.com/ChetanBairwa" target="_blank" style="color:var(--warm);text-decoration:none">github.com/ChetanBairwa</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <small>© 2025 Chetan Prakash Bairwa — Built with ♥ — Resume source used for content. </small>
+  </footer>
+
+  <!-- AOS -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({duration:1000,once:true,easing:'ease-in-out'});
+
+    // typing effect lines
+    const phrases = ['Laravel • APIs • Eloquent', 'Team Lead • Mentor • Architect', 'Flutter integration • Fullstack'];
+    const el = document.getElementById('typing');
+    let pi=0, ci=0;
+    function typeLoop(){
+      const current = phrases[pi];
+      const full = current.slice(0, ci+1);
+      el.textContent = full;
+      ci++;
+      if(ci >= current.length){
+        setTimeout(()=>{ci=0;pi=(pi+1)%phrases.length;typeLoop();},1400);
+      } else {
+        setTimeout(typeLoop,80 + Math.random()*60);
+      }
+    }
+    typeLoop();
+
+    // animate skill bars when scrolled into view
+    const bars = document.querySelectorAll('.bar > i');
+    function animateBars(){
+      bars.forEach(b=>{
+        const w = b.getAttribute('data-width') || '60%';
+        b.style.width = w;
+      });
+    }
+    // run once AOS ready / on scroll
+    window.addEventListener('load', ()=>{
+      setTimeout(()=>{animateBars();},700);
+    });
+
+    // small 3D tilt for elements with [data-tilt]
+    document.querySelectorAll('[data-tilt]').forEach(card=>{
+      card.addEventListener('mousemove',e=>{
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        const rx = (y - 0.5) * 8; const ry = (x - 0.5) * -8;
+        card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(8px)`;
+      });
+      card.addEventListener('mouseleave',()=>{ card.style.transition='transform .6s cubic-bezier(.2,.7,.2,1)'; card.style.transform='none'; setTimeout(()=>card.style.transition='',700)});
+    });
+
+    // Particle background (simple)
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = innerWidth;
+    let h = canvas.height = innerHeight;
+    const particles = [];
+    const P_COUNT = Math.floor((w*h)/90000) + 28;
+
+    function rand(min,max){return Math.random()*(max-min)+min}
+    function makeParticles(){
+      particles.length=0;
+      for(let i=0;i<P_COUNT;i++){
+        particles.push({
+          x: Math.random()*w,
+          y: Math.random()*h,
+          r: rand(0.6,2.6),
+          vx: rand(-0.15,0.15),
+          vy: rand(-0.12,0.12),
+          life: rand(80,240)
+        });
+      }
+    }
+    makeParticles();
+    function resize(){ w=canvas.width=innerWidth; h=canvas.height=innerHeight; makeParticles(); }
+    window.addEventListener('resize',resize);
+
+    let t=0;
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+      // subtle radial glow center
+      const grd = ctx.createRadialGradient(w*0.2,h*0.2,0,w*0.8,h*0.8,Math.max(w,h));
+      grd.addColorStop(0,'rgba(0,229,255,0.02)');
+      grd.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = grd; ctx.fillRect(0,0,w,h);
+
+      particles.forEach(p=>{
+        p.x += p.vx + Math.sin((t+p.x)/140)/70;
+        p.y += p.vy + Math.cos((t+p.y)/120)/90;
+        p.life -= 0.2;
+        if(p.life < 0){ p.x = Math.random()*w; p.y = Math.random()*h; p.life = rand(80,240); p.r = rand(0.6,2.6) }
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(0,229,255,${0.08 + (p.r/4)})`;
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+      });
+
+      // draw soft orange moving orbs
+      const ox = (Math.sin(t/200) + 1)/2 * w;
+      const oy = (Math.cos(t/180) + 1)/2 * h;
+      ctx.beginPath(); ctx.fillStyle = 'rgba(255,154,60,0.03)'; ctx.arc(ox,oy,260,0,Math.PI*2); ctx.fill();
+
+      t++; requestAnimationFrame(draw);
+    }
+    draw();
+
+  </script>
+</body>
+</html>
